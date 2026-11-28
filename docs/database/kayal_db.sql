@@ -7,21 +7,13 @@
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
 /*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!50503 SET NAMES utf8mb4 */;
+/*!50503 SET NAMES utf8 */;
 /*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
 /*!40103 SET TIME_ZONE='+00:00' */;
 /*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
 /*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
-
---
--- Current Database: `kayal_db`
---
-
-CREATE DATABASE /*!32312 IF NOT EXISTS*/ `kayal_db` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
-
-USE `kayal_db`;
 
 --
 -- Table structure for table `bookings`
@@ -45,7 +37,7 @@ CREATE TABLE `bookings` (
   CONSTRAINT `fk_bookings_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`),
   CONSTRAINT `chk_bookings_participants` CHECK ((`participants` > 0)),
   CONSTRAINT `chk_bookings_total` CHECK ((`total_price` >= 0))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -54,6 +46,7 @@ CREATE TABLE `bookings` (
 
 LOCK TABLES `bookings` WRITE;
 /*!40000 ALTER TABLE `bookings` DISABLE KEYS */;
+INSERT INTO `bookings` VALUES (1,1,7,2,17800.00,'cancelled','2026-11-26 17:16:35'),(2,1,16,1,11900.00,'confirmed','2026-11-28 20:01:27');
 /*!40000 ALTER TABLE `bookings` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -100,7 +93,7 @@ CREATE TABLE `payments` (
   UNIQUE KEY `booking_id` (`booking_id`),
   CONSTRAINT `fk_payments_booking` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`),
   CONSTRAINT `chk_payments_amount` CHECK ((`amount` >= 0))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -109,6 +102,7 @@ CREATE TABLE `payments` (
 
 LOCK TABLES `payments` WRITE;
 /*!40000 ALTER TABLE `payments` DISABLE KEYS */;
+INSERT INTO `payments` VALUES (1,2,11900.00,'paid','2026-11-28 23:02:28');
 /*!40000 ALTER TABLE `payments` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -132,7 +126,7 @@ CREATE TABLE `reviews` (
   CONSTRAINT `fk_reviews_tour` FOREIGN KEY (`tour_id`) REFERENCES `tours` (`id`),
   CONSTRAINT `fk_reviews_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`),
   CONSTRAINT `chk_reviews_rating` CHECK ((`rating` between 1 and 5))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -141,6 +135,7 @@ CREATE TABLE `reviews` (
 
 LOCK TABLES `reviews` WRITE;
 /*!40000 ALTER TABLE `reviews` DISABLE KEYS */;
+INSERT INTO `reviews` VALUES (1,1,8,5,'красивый маршрут, понравилось','2026-11-28 21:27:12');
 /*!40000 ALTER TABLE `reviews` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -171,7 +166,7 @@ CREATE TABLE `tour_dates` (
 
 LOCK TABLES `tour_dates` WRITE;
 /*!40000 ALTER TABLE `tour_dates` DISABLE KEYS */;
-INSERT INTO `tour_dates` VALUES (1,1,'2027-06-12','2027-06-12',15),(2,1,'2027-07-10','2027-07-10',15),(3,2,'2027-06-19','2027-06-19',12),(4,2,'2027-07-17','2027-07-17',12),(5,3,'2027-06-26','2027-06-26',15),(6,3,'2027-07-24','2027-07-24',15),(7,4,'2027-06-12','2027-06-13',12),(8,4,'2027-07-10','2027-07-11',12),(9,5,'2027-06-18','2027-06-20',10),(10,5,'2027-07-16','2027-07-18',10),(11,6,'2027-06-26','2027-06-27',10),(12,6,'2027-07-24','2027-07-25',10),(13,7,'2027-06-12','2027-06-13',4),(14,7,'2027-07-10','2027-07-11',4),(15,8,'2027-06-18','2027-06-20',4),(16,8,'2027-07-16','2027-07-18',4);
+INSERT INTO `tour_dates` VALUES (1,1,'2027-06-12','2027-06-12',15),(2,1,'2027-07-10','2027-07-10',15),(3,2,'2027-06-19','2027-06-19',12),(4,2,'2027-07-17','2027-07-17',12),(5,3,'2027-06-26','2027-06-26',15),(6,3,'2027-07-24','2027-07-24',15),(7,4,'2027-06-12','2027-06-13',12),(8,4,'2027-07-10','2027-07-11',12),(9,5,'2027-06-18','2027-06-20',10),(10,5,'2027-07-16','2027-07-18',10),(11,6,'2027-06-26','2027-06-27',10),(12,6,'2027-07-24','2027-07-25',10),(13,7,'2027-06-12','2027-06-13',4),(14,7,'2027-07-10','2027-07-11',4),(15,8,'2027-06-18','2027-06-20',4),(16,8,'2027-07-16','2027-07-18',3);
 /*!40000 ALTER TABLE `tour_dates` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -199,7 +194,7 @@ CREATE TABLE `tours` (
   CONSTRAINT `chk_tours_duration` CHECK ((`duration_days` > 0)),
   CONSTRAINT `chk_tours_participants` CHECK ((`max_participants` > 0)),
   CONSTRAINT `chk_tours_price` CHECK ((`price` >= 0))
-) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -208,7 +203,7 @@ CREATE TABLE `tours` (
 
 LOCK TABLES `tours` WRITE;
 /*!40000 ALTER TABLE `tours` DISABLE KEYS */;
-INSERT INTO `tours` VALUES (1,1,'Мраморное сердце Карелии','Путешествие в горный парк Рускеала. Мраморный каньон, живописные тропы и удивительная природа.','Рускеала',1,4500.00,15,'ruskeala.jpg',1),(2,1,'Тайны острова Кижи','Экскурсионное путешествие к памятникам деревянного зодчества на острове Кижи.','Остров Кижи',1,5900.00,12,'kizhi.jpg',1),(3,1,'Водопады и леса Карелии','Путешествие к водопаду Кивач и прогулка среди северных лесов.','Кивач',1,3900.00,15,'kivach.jpg',1),(4,2,'По течению Шуи','Двухдневный сплав по реке Шуя с ночёвкой на природе и прохождением речных порогов.','Река Шуя',2,8900.00,12,'shuya.jpg',1),(5,2,'Пороги Уксы','Трёхдневное водное приключение для любителей активного отдыха и речных маршрутов.','Река Укса',3,12500.00,10,'uksa.jpg',1),(6,2,'Ладожские шхеры','Водное путешествие среди скалистых островов и сосновых лесов Ладоги.','Ладожское озеро',2,9900.00,10,'ladoga.jpg',1),(7,3,'Домик среди сосен','Уютный отдых в деревянном домике у озера. Тишина, лесные прогулки и красивые закаты.','Карелия, берег озера',2,7900.00,4,'cabin.jpg',1),(8,3,'Тихая Ладога','Три дня спокойного отдыха на берегу Ладожского озера среди северной природы.','Ладожское озеро',3,11900.00,4,'quiet_ladoga.jpg',1);
+INSERT INTO `tours` VALUES (1,1,'Мраморное сердце Карелии','Путешествие в горный парк Рускеала. Мраморный каньон, живописные тропы и удивительная природа.','Рускеала',1,4500.00,15,'nature.jpg',1),(2,1,'Тайны острова Кижи','Экскурсионное путешествие к памятникам деревянного зодчества на острове Кижи.','Остров Кижи',1,5900.00,12,'lake.jpg',1),(3,1,'Водопады и леса Карелии','Путешествие к водопаду Кивач и прогулка среди северных лесов.','Кивач',1,3900.00,15,'nature.jpg',1),(4,2,'По течению Шуи','Двухдневный сплав по реке Шуя с ночёвкой на природе и прохождением речных порогов.','Река Шуя',2,8900.00,12,'adventure.jpg',1),(5,2,'Пороги Уксы','Трёхдневное водное приключение для любителей активного отдыха и речных маршрутов.','Река Укса',3,12500.00,10,'adventure.jpg',1),(6,2,'Ладожские шхеры','Водное путешествие среди скалистых островов и сосновых лесов Ладоги.','Ладожское озеро',2,9900.00,10,'lake.jpg',1),(7,3,'Домик среди сосен','Уютный отдых в деревянном домике у озера. Тишина, лесные прогулки и красивые закаты.','Карелия, берег озера',2,7900.00,4,'lake.jpg',1),(8,3,'Тихая Ладога','Три дня спокойного отдыха на берегу Ладожского озера среди северной природы.','Ладожское озеро',3,11900.00,4,'lake.jpg',1),(9,3,'тест путешествие','тест описание','тест местоположение',3,10450.00,10,'adventure.jpg',1);
 /*!40000 ALTER TABLE `tours` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -228,7 +223,7 @@ CREATE TABLE `users` (
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `email` (`email`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -237,6 +232,7 @@ CREATE TABLE `users` (
 
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
+INSERT INTO `users` VALUES (1,'Кукина А В','kukinaalla1@gmail.com','scrypt:32768:8:1$L3L2XgF9NsnS7mxQ$63960360f2c5f2e3d0dfcb15b065ab8bcd6edc77bc8b3ba40b6f060fe5c4fe119fd726f0cb032962bcb1977a3d26efaf8e5976f9106a376e4a7952d1ccc0dcdb','user','2026-11-26 17:03:52'),(2,'Администратор Каял','admin@mail.com','scrypt:32768:8:1$pHIJjI0Hma4puWwp$868913f32982dd863bfb0d3e2ef7cb6c43e8cf3754c8ae514c4a6b8b5bfd8688856556e207cb18f40e087dd35845314d9f913671aaa4825442343aec8f525496','admin','2026-11-26 17:27:59');
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -249,4 +245,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-11-24 21:02:19
+-- Dump completed on 2026-11-29  1:35:43
