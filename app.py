@@ -1026,5 +1026,7 @@ def add_review(tour_id):
     return redirect(url_for("tour_detail", tour_id=tour_id))
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    # Режим отладки разрешён только при явном включении для локальной разработки.
+    debug_enabled = os.getenv("FLASK_DEBUG", "0") == "1"
+    app.run(debug=debug_enabled)
 
