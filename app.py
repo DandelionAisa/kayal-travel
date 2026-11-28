@@ -145,14 +145,62 @@ def tour_detail(tour_id):
 
             dates = cursor.fetchall()
 
+
+            # Загружаем отзывы путешественников
+            cursor.execute("""
+                SELECT
+                    r.rating,
+                    r.comment,
+                    r.created_at,
+                    u.name AS author
+                FROM reviews r
+                JOIN users u ON r.user_id = u.id
+                WHERE r.tour_id = %s
+                ORDER BY r.created_at DESC, r.id DESC
+            """, (tour_id,))
+            reviews = cursor.fetchall()
+
+            # Проверяем право оставить отзыв
+            can_review = False
+
+            if g.user:
+                cursor.execute("""
+                    SELECT b.id
+                    FROM bookings b
+                    JOIN tour_dates td ON b.tour_date_id = td.id
+                    WHERE b.user_id = %s
+                      AND td.tour_id = %s
+                      AND b.status = 'confirmed'
+                    LIMIT 1
+                """, (g.user["id"], tour_id))
+                has_booking = cursor.fetchone() is not None
+
+                cursor.execute("""
+                    SELECT id FROM reviews
+                    WHERE user_id = %s AND tour_id = %s
+                    LIMIT 1
+                """, (g.user["id"], tour_id))
+                already_reviewed = cursor.fetchone() is not None
+
+                can_review = has_booking and not already_reviewed
+
+            average_rating = (
+                round(sum(r["rating"] for r in reviews) / len(reviews), 1)
+                if reviews else None
+            )
+
+
     finally:
         connection.close()
 
     return render_template(
-        "tour_detail.html",
-        tour=tour,
-        dates=dates
-    )
+    "tour_detail.html",
+    tour=tour,
+    dates=dates,
+    reviews=reviews,
+    average_rating=average_rating,
+    can_review=can_review
+)
 
 
 # Загрузка текущего пользователя
@@ -912,6 +960,70 @@ def confirm_payment(booking_id):
 
     return redirect(url_for("profile"))
 
+
+# Добавление отзыва о туре
+@app.route("/tours/<int:tour_id>/review", methods=["POST"])
+@login_required
+def add_review(tour_id):
+    rating = request.form.get("rating", type=int)
+    comment = request.form.get("comment", "").strip()
+
+    if rating not in (1, 2, 3, 4, 5):
+        flash("Выберите оценку от 1 до 5.", "error")
+        return redirect(url_for("tour_detail", tour_id=tour_id))
+
+    if len(comment) < 10 or len(comment) > 1000:
+        flash("Отзыв должен содержать от 10 до 1000 символов.", "error")
+        return redirect(url_for("tour_detail", tour_id=tour_id))
+
+    connection = get_db_connection()
+
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("""
+                SELECT id FROM tours
+                WHERE id = %s AND is_active = TRUE
+            """, (tour_id,))
+
+            if cursor.fetchone() is None:
+                abort(404)
+
+            cursor.execute("""
+                SELECT b.id
+                FROM bookings b
+                JOIN tour_dates td ON b.tour_date_id = td.id
+                WHERE b.user_id = %s
+                  AND td.tour_id = %s
+                  AND b.status = 'confirmed'
+                LIMIT 1
+            """, (g.user["id"], tour_id))
+
+            if cursor.fetchone() is None:
+                flash("Оставить отзыв можно после подтверждения бронирования.", "error")
+                return redirect(url_for("tour_detail", tour_id=tour_id))
+
+            cursor.execute("""
+                SELECT id FROM reviews
+                WHERE user_id = %s AND tour_id = %s
+            """, (g.user["id"], tour_id))
+
+            if cursor.fetchone():
+                flash("Вы уже оставили отзыв об этом туре.", "error")
+                return redirect(url_for("tour_detail", tour_id=tour_id))
+
+            cursor.execute("""
+                INSERT INTO reviews
+                    (user_id, tour_id, rating, comment)
+                VALUES (%s, %s, %s, %s)
+            """, (g.user["id"], tour_id, rating, comment))
+
+        connection.commit()
+        flash("Спасибо! Ваш отзыв опубликован.", "success")
+
+    finally:
+        connection.close()
+
+    return redirect(url_for("tour_detail", tour_id=tour_id))
 
 if __name__ == "__main__":
     app.run(debug=True)

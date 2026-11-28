@@ -171,6 +171,84 @@
         </aside>
     </div>
 
+
+    <section class="reviews-section">
+
+        <span class="section-subtitle">ВПЕЧАТЛЕНИЯ</span>
+        <h2>Отзывы путешественников</h2>
+
+        {% if average_rating %}
+            <p class="reviews-average">
+                ★ {{ average_rating }} / 5
+                <span>На основе {{ reviews|length }} оценок</span>
+            </p>
+        {% endif %}
+
+        <div class="reviews-grid">
+            {% for review in reviews %}
+            <article class="review-card">
+                <div class="review-stars">
+                    {{ '★' * review.rating }}
+                    {{ '☆' * (5 - review.rating) }}
+                </div>
+
+                <p>{{ review.comment }}</p>
+
+                <div class="review-author">
+                    <strong>{{ review.author }}</strong>
+                    <span>
+                        {{ review.created_at.strftime('%d.%m.%Y') }}
+                    </span>
+                </div>
+            </article>
+            {% else %}
+            <p class="reviews-empty">
+                Пока нет отзывов. Станьте первым путешественником,
+                который поделится впечатлениями!
+            </p>
+            {% endfor %}
+        </div>
+
+        {% if can_review %}
+        <div class="review-form-container">
+            <h3>Оставить отзыв</h3>
+
+            <form method="POST"
+                action="{{ url_for('add_review', tour_id=tour.id) }}"
+                class="review-form">
+
+                <input type="hidden" name="csrf_token"
+                    value="{{ csrf_token() }}">
+
+                <label for="rating">Ваша оценка</label>
+                <select name="rating" id="rating" required>
+                    <option value="">Выберите оценку</option>
+                    <option value="5">★★★★★ — Отлично</option>
+                    <option value="4">★★★★☆ — Хорошо</option>
+                    <option value="3">★★★☆☆ — Нормально</option>
+                    <option value="2">★★☆☆☆ — Плохо</option>
+                    <option value="1">★☆☆☆☆ — Очень плохо</option>
+                </select>
+
+                <label for="comment">Ваши впечатления</label>
+                <textarea name="comment"
+                        id="comment"
+                        rows="5"
+                        minlength="10"
+                        maxlength="1000"
+                        required
+                        placeholder="Расскажите о путешествии..."></textarea>
+
+                <button type="submit" class="booking-submit">
+                    Опубликовать отзыв
+                </button>
+            </form>
+        </div>
+        {% endif %}
+
+    </section>
+
+
 </main>
 
 <script src="{{ url_for('static', filename='js/booking.js') }}"></script>
