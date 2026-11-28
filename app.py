@@ -15,6 +15,7 @@ from datetime import date
 from decimal import Decimal, InvalidOperation
 from werkzeug.utils import secure_filename
 
+
 load_dotenv()
 
 app = Flask(__name__)
