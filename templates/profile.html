@@ -62,6 +62,20 @@
                                 Отменено
                             {% endif %}
                         </p>
+
+                        {% if booking.payment_status == 'paid' %}
+                            <p class="payment-success">
+                                Оплачено (тестовый платёж)
+                            </p>
+                        {% elif booking.status == 'confirmed' %}
+                            <a href="{{ url_for('payment_page', booking_id=booking.id) }}"
+                            class="profile-action">
+                                Оплатить тур
+                            </a>
+                        {% elif booking.status == 'pending' %}
+                            <p>Оплата станет доступна после подтверждения.</p>
+                        {% endif %}
+
                     </article>
                 {% endfor %}
             </div>

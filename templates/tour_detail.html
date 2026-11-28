@@ -18,8 +18,21 @@
 
     <nav class="navigation">
         <a href="/">Главная</a>
-        <a href="/tours">Каталог туров</a>
+        <a href="{{ url_for('tours') }}">Каталог</a>
+
+        {% if g.user %}
+            {% if g.user.role == 'admin' %}
+                <a href="{{ url_for('admin_dashboard') }}">
+                    Админ-панель
+                </a>
+            {% endif %}
+            <a href="{{ url_for('profile') }}">Личный кабинет</a>
+        {% else %}
+            <a href="{{ url_for('login') }}">Войти</a>
+            <a href="{{ url_for('register') }}">Регистрация</a>
+        {% endif %}
     </nav>
+
 </header>
 
 <main class="detail-page">

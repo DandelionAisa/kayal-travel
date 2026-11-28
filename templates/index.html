@@ -10,17 +10,46 @@
 </head>
 <body>
 
+    
     <header class="header">
         <a href="/" class="logo">КАЯЛ</a>
 
         <nav class="navigation">
+            <a href="{{ url_for('tours') }}">Все туры</a>
             <a href="#destinations">Направления</a>
             <a href="#about">О нас</a>
             <a href="#contacts">Контакты</a>
         </nav>
 
-        <a href="#destinations" class="header-button">Выбрать тур</a>
+        <div class="header-actions">
+            {% if g.user %}
+                {% if g.user.role == 'admin' %}
+                    <a href="{{ url_for('admin_dashboard') }}">
+                        Админ-панель
+                    </a>
+                {% endif %}
+
+                <a href="{{ url_for('profile') }}">
+                    Личный кабинет
+                </a>
+
+                <form method="POST" action="{{ url_for('logout') }}">
+                    <input type="hidden" name="csrf_token"
+                        value="{{ csrf_token() }}">
+                    <button type="submit" class="header-logout">
+                        Выйти
+                    </button>
+                </form>
+            {% else %}
+                <a href="{{ url_for('login') }}">Войти</a>
+                <a href="{{ url_for('register') }}"
+                class="header-register">
+                    Регистрация
+                </a>
+            {% endif %}
+        </div>
     </header>
+
 
     <main>
         <section class="hero">
@@ -36,8 +65,8 @@
                     и путешествия, которые остаются в памяти.
                 </p>
 
-                <a href="#destinations" class="hero-button">
-                    Открыть направления
+                <a href="{{ url_for('tours') }}" class="hero-button">
+                    Выбрать путешествие
                 </a>
             </div>
         </section>
@@ -51,22 +80,38 @@
                 среди северной природы.
             </p>
 
+            
             <div class="destination-grid">
-                <article class="destination-card">
-                    <h3>Природные достопримечательности</h3>
-                    <p>Красота Карелии в каждом маршруте</p>
-                </article>
 
-                <article class="destination-card">
-                    <h3>Активные приключения</h3>
-                    <p>Походы и сплавы по карельским рекам</p>
-                </article>
+                <a href="{{ url_for('tours', category=1) }}"
+                class="destination-entry">
+                    <article class="destination-card">
+                        <h3>Природные достопримечательности</h3>
+                        <p>Красота Карелии в каждом маршруте</p>
+                        <span class="destination-more">Смотреть туры →</span>
+                    </article>
+                </a>
 
-                <article class="destination-card">
-                    <h3>Отдых у озера</h3>
-                    <p>Тишина, уют и единение с природой</p>
-                </article>
+                <a href="{{ url_for('tours', category=2) }}"
+                class="destination-entry">
+                    <article class="destination-card">
+                        <h3>Активные приключения</h3>
+                        <p>Походы и сплавы по карельским рекам</p>
+                        <span class="destination-more">Смотреть туры →</span>
+                    </article>
+                </a>
+
+                <a href="{{ url_for('tours', category=3) }}"
+                class="destination-entry">
+                    <article class="destination-card">
+                        <h3>Отдых у озера</h3>
+                        <p>Тишина, уют и единение с природой</p>
+                        <span class="destination-more">Смотреть туры →</span>
+                    </article>
+                </a>
+
             </div>
+
         </section>
 
         <section id="about" class="about">

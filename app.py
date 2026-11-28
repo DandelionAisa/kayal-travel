@@ -323,10 +323,12 @@ def profile():
                     b.created_at,
                     t.title AS tour_title,
                     td.start_date,
-                    td.end_date
+                    td.end_date,
+                    p.status AS payment_status
                 FROM bookings b
                 JOIN tour_dates td ON b.tour_date_id = td.id
                 JOIN tours t ON td.tour_id = t.id
+                LEFT JOIN payments p ON p.booking_id = b.id
                 WHERE b.user_id = %s
                 ORDER BY b.created_at DESC, b.id DESC
             """, (g.user["id"],))
@@ -801,6 +803,114 @@ def admin_add_tour_date(tour_id):
 
     return redirect(url_for("admin_edit_tour", tour_id=tour_id))
 
+
+# Страница демонстрационной оплаты
+@app.route("/payment/<int:booking_id>")
+@login_required
+def payment_page(booking_id):
+    connection = get_db_connection()
+
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("""
+                SELECT
+                    b.id,
+                    b.total_price,
+                    b.status,
+                    t.title AS tour_title,
+                    p.status AS payment_status
+                FROM bookings b
+                JOIN tour_dates td ON b.tour_date_id = td.id
+                JOIN tours t ON td.tour_id = t.id
+                LEFT JOIN payments p ON p.booking_id = b.id
+                WHERE b.id = %s AND b.user_id = %s
+            """, (booking_id, g.user["id"]))
+
+            booking = cursor.fetchone()
+    finally:
+        connection.close()
+
+    if booking is None:
+        abort(404)
+
+    if booking["status"] != "confirmed":
+        flash("Оплатить можно только подтверждённую заявку.", "error")
+        return redirect(url_for("profile"))
+
+    if booking["payment_status"] == "paid":
+        flash("Это бронирование уже оплачено.", "success")
+        return redirect(url_for("profile"))
+
+    return render_template("payment.html", booking=booking)
+
+
+# Подтверждение тестовой оплаты
+@app.route("/payment/<int:booking_id>/confirm", methods=["POST"])
+@login_required
+def confirm_payment(booking_id):
+    connection = get_db_connection()
+
+    try:
+        connection.begin()
+
+        with connection.cursor() as cursor:
+            cursor.execute("""
+                SELECT id, total_price, status
+                FROM bookings
+                WHERE id = %s AND user_id = %s
+                FOR UPDATE
+            """, (booking_id, g.user["id"]))
+
+            booking = cursor.fetchone()
+
+            if booking is None:
+                connection.rollback()
+                abort(404)
+
+            if booking["status"] != "confirmed":
+                connection.rollback()
+                flash("Заявка не подтверждена.", "error")
+                return redirect(url_for("profile"))
+
+            cursor.execute("""
+                SELECT id, status
+                FROM payments
+                WHERE booking_id = %s
+                FOR UPDATE
+            """, (booking_id,))
+
+            payment = cursor.fetchone()
+
+            if payment and payment["status"] == "paid":
+                connection.rollback()
+                flash("Заявка уже оплачена.", "success")
+                return redirect(url_for("profile"))
+
+            if payment:
+                cursor.execute("""
+                    UPDATE payments
+                    SET amount = %s, status = 'paid', paid_at = NOW()
+                    WHERE id = %s
+                """, (booking["total_price"], payment["id"]))
+            else:
+                cursor.execute("""
+                    INSERT INTO payments
+                    (booking_id, amount, status, paid_at)
+                    VALUES (%s, %s, 'paid', NOW())
+                """, (booking_id, booking["total_price"]))
+
+        connection.commit()
+        flash("Тестовая оплата успешно выполнена!", "success")
+
+    except Exception:
+        connection.rollback()
+        app.logger.exception("Ошибка тестовой оплаты")
+        flash("Не удалось выполнить тестовую оплату.", "error")
+
+    finally:
+        connection.close()
+
+    return redirect(url_for("profile"))
 
 
 if __name__ == "__main__":

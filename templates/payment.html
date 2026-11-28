@@ -1,0 +1,56 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Тестовая оплата — Каял</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="catalog-header">
+    <a href="/" class="logo">КАЯЛ</a>
+    <nav class="navigation">
+        <a href="/tours">Каталог</a>
+        <a href="/profile">Личный кабинет</a>
+    </nav>
+</header>
+
+<main class="auth-page">
+    <div class="auth-card payment-card">
+        <span class="section-subtitle">ОФОРМЛЕНИЕ ПУТЕШЕСТВИЯ</span>
+        <h1>Оплата тура</h1>
+
+        <div class="payment-warning">
+            Демонстрационный платёж.
+            Реальные деньги не списываются.
+        </div>
+
+        <div class="payment-summary">
+            <p>Бронирование № {{ booking.id }}</p>
+            <h2>{{ booking.tour_title }}</h2>
+            <p>К оплате</p>
+            <strong>
+                {{ "{:,.0f}".format(booking.total_price).replace(",", " ") }} ₽
+            </strong>
+        </div>
+
+        <form method="POST"
+              action="{{ url_for('confirm_payment',
+                         booking_id=booking.id) }}">
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <button type="submit" class="booking-submit">
+                Подтвердить тестовую оплату
+            </button>
+        </form>
+
+        <a href="/profile" class="payment-back">
+            Вернуться в личный кабинет
+        </a>
+    </div>
+</main>
+</body>
+</html>
