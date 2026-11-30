@@ -15,6 +15,7 @@
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
+
 --
 -- Table structure for table `bookings`
 --
@@ -232,7 +233,7 @@ CREATE TABLE `users` (
 
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES (1,'Кукина А В','kukinaalla1@gmail.com','scrypt:32768:8:1$L3L2XgF9NsnS7mxQ$63960360f2c5f2e3d0dfcb15b065ab8bcd6edc77bc8b3ba40b6f060fe5c4fe119fd726f0cb032962bcb1977a3d26efaf8e5976f9106a376e4a7952d1ccc0dcdb','user','2026-11-26 17:03:52'),(2,'Администратор Каял','admin@mail.com','scrypt:32768:8:1$pHIJjI0Hma4puWwp$868913f32982dd863bfb0d3e2ef7cb6c43e8cf3754c8ae514c4a6b8b5bfd8688856556e207cb18f40e087dd35845314d9f913671aaa4825442343aec8f525496','admin','2026-11-26 17:27:59');
+INSERT INTO `users` VALUES (1,'Тестовый путешественник','demo.user@example.com','pbkdf2:sha256:600000$sU1RHMO-ajG2xV-b$940ab1ea863abed9d67f08b1bf447ea568759b91697ff316618e88bd8e08781c','user','2026-11-26 17:03:52'),(2,'Администратор Каял','demo.admin@example.com','pbkdf2:sha256:600000$8nSDJAWavTAKX7UY$4b5f737f205c972b19a64e8232dc8133d53fd7af657ce7a4e99021b329cdae09','admin','2026-11-26 17:27:59');
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
